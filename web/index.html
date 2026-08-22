@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EnergyOpt — Predictive Energy Optimization</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">EO</span>
+    <div>
+      <h1>EnergyOpt</h1>
+      <p>Predictive energy optimization &amp; decision intelligence</p>
+    </div>
+  </div>
+  <div class="solver-badge" id="solver-badge">solver: —</div>
+</header>
+
+<main>
+  <section class="panel" id="data-panel">
+    <h2>1 · Data</h2>
+    <div class="row">
+      <label class="file-button">
+        <input type="file" id="csv-input" accept=".csv" hidden />
+        Upload consumption CSV
+      </label>
+      <button class="ghost" id="sample-btn">Load 90-day sample campus</button>
+      <a class="ghost link" href="/api/datasets/sample.csv" download>Download sample CSV</a>
+    </div>
+    <p class="hint">
+      Expected columns: <code>timestamp</code>, <code>consumption_kwh</code>,
+      optionally <code>flexible_kwh</code>. Hourly readings work best.
+    </p>
+    <div id="dataset-info" class="dataset-info hidden"></div>
+  </section>
+
+  <section class="panel hidden" id="tariff-panel">
+    <h2>2 · Tariff</h2>
+    <p class="hint">
+      Illustrative MSEDCL-style time-of-day rates (₹/kWh) — edit to match your bill.
+    </p>
+    <div class="tariff-grid" id="tariff-grid"></div>
+    <div class="row">
+      <label>Demand charge (₹/kW/month)
+        <input type="number" id="demand-charge" value="425" min="0" step="5" />
+      </label>
+      <label>Flexible-load hours allowed
+        <input type="text" id="allowed-hours" value="0-23"
+               placeholder="e.g. 9-17,22-23" />
+      </label>
+      <button id="run-btn" class="primary">Run analysis</button>
+    </div>
+  </section>
+
+  <section class="hidden" id="results">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="panel">
+      <h2>Consumption &amp; tariff windows</h2>
+      <div id="chart-consumption" class="chart"></div>
+      <div class="legend">
+        <span><i class="swatch base"></i> consumption</span>
+        <span><i class="swatch flex"></i> flexible portion</span>
+        <span><i class="swatch peak"></i> peak-tariff hours</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Optimized schedule</h2>
+        <div id="chart-schedule" class="chart"></div>
+        <div class="legend">
+          <span><i class="swatch base"></i> baseline</span>
+          <span><i class="swatch opt"></i> optimized</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Forecast (next 24 h)</h2>
+        <div id="chart-forecast" class="chart"></div>
+        <div id="forecast-meta" class="hint"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Recommendations</h2>
+      <div id="recommendations"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Cost by tariff slab</h2>
+        <div id="slab-table"></div>
+      </div>
+      <div class="panel">
+        <h2>Anomalies</h2>
+        <div id="anomaly-table"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>What-if simulator</h2>
+      <div class="row">
+        <label>Shift from hours
+          <input type="text" id="sim-from" value="17-21" />
+        </label>
+        <label>Into hours
+          <input type="text" id="sim-to" value="9-16" />
+        </label>
+        <label>Share of flexible load
+          <input type="number" id="sim-share" value="0.8" min="0" max="1" step="0.05" />
+        </label>
+        <label>Tariff multiplier
+          <input type="number" id="sim-multiplier" value="1" min="0.1" step="0.05" />
+        </label>
+        <button id="sim-btn" class="primary">Simulate</button>
+      </div>
+      <div id="sim-result"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Export</h2>
+      <div class="row">
+        <button class="ghost" data-export="html">Open HTML report</button>
+        <button class="ghost" data-export="csv">Download schedule CSV</button>
+        <button class="ghost" data-export="json">Download JSON</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
