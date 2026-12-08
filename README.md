@@ -4,6 +4,28 @@ Predictive energy optimization and decision intelligence for campuses and simila
 commercial facilities. EnergyOpt turns hourly electricity-consumption data into
 cost-aware operational recommendations: what to shift, when, and what it saves.
 
+> **Status:** working MVP. 16 automated tests pass and `ruff` is clean. Datasets are held in memory (see [Scope](#scope)), so this is a demo/decision-support tool, not a production service.
+
+## The problem
+
+Facilities such as campuses pay time-of-day electricity tariffs plus a monthly maximum-demand charge. Moving flexible load out of peak hours lowers the bill, but knowing *what* to move and *when* needs a forecast, a tariff model and an optimizer. EnergyOpt combines these and explains each recommendation.
+
+## Tech stack
+
+Python 3.10+ · FastAPI · pandas / NumPy · LightGBM · scikit-learn · PuLP (CBC) · Jinja2 · vanilla JS front end
+
+## Architecture
+
+```
+energyopt/
+  api/        FastAPI app and request/response schemas
+  core/       ingestion -> features -> forecast / anomaly -> tariff -> optimizer -> recommend -> report
+  store.py    in-memory dataset store
+  sample_data.py  synthetic campus dataset generator
+web/          single-page UI served by the API
+tests/        pipeline tests
+```
+
 ## What it does
 
 | Stage | Implementation |
@@ -103,3 +125,15 @@ POST   /api/datasets/{dataset_id}/report.{html|csv|json}
 Datasets live in a process-local in-memory store (max 25), which suits the MVP
 and demos but does not survive a restart and is not multi-user. Out of scope:
 IoT/Modbus/BACnet integration, autonomous control, mobile apps, digital twins.
+
+## Verification
+
+```bash
+.venv/bin/pip install pytest httpx ruff   # test and lint tools (not in requirements.txt)
+.venv/bin/python -m pytest -q             # 16 tests
+.venv/bin/ruff check .
+```
+
+## Author
+
+Omkar Powar · [LinkedIn](https://www.linkedin.com/in/omkarpowar1/)
